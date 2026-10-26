@@ -180,6 +180,15 @@
     .btn-guardar-nota:disabled { opacity: 0.6; cursor: not-allowed; }
     .nota-status-msg { font-size: 0.8rem; display: none; }
 
+    /* Hoje */
+    .hoje-wrap { background: var(--branco); border: 1.5px solid var(--verde); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; display: none; }
+    .hoje-header { font-size: 0.78rem; font-weight: 700; color: var(--verde-escuro); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+    .hoje-item { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--cinza-borda); cursor: pointer; }
+    .hoje-item:last-child { border-bottom: none; }
+    .hoje-item:hover .hoje-nome { color: var(--verde); }
+    .hoje-hora { font-size: 0.9rem; font-weight: 800; color: var(--verde); min-width: 48px; }
+    .hoje-nome { font-size: 0.88rem; font-weight: 600; flex: 1; }
+
     /* Upload zone */
     .upload-zone { border: 2px dashed var(--cinza-borda); border-radius: 10px; padding: 28px 20px; text-align: center; transition: all 0.15s; }
     .upload-zone:hover, .upload-zone.drag-over { border-color: var(--verde); background: var(--verde-claro); cursor: pointer; }
@@ -260,6 +269,13 @@
   </header>
 
   <div class="portal-body">
+
+    <!-- Hoje -->
+    <div class="hoje-wrap" id="hojeWrap">
+      <div class="hoje-header" id="hojeHeader">Hoje</div>
+      <div id="hojeList"></div>
+    </div>
+
     <div class="stats-grid">
       <div class="stat-card">
         <div class="stat-label">Clientes únicos</div>
@@ -311,7 +327,7 @@
 
     <!-- Reserva Provisória -->
     <div class="section-title">Reserva Provisória</div>
-    <button class="btn-provisorio-toggle" onclick="toggleProvisorioForm()">🕐 Criar reserva provisória para cliente</button>
+    <button class="btn-provisorio-toggle" onclick="toggleProvisorioForm()">+ Criar reserva provisória para cliente</button>
     <div id="provisorioForm">
       <p style="font-size:0.82rem;color:var(--texto-sec);margin-bottom:16px;line-height:1.6;">
         Reserve um horário para um cliente no final da sessão. O cliente recebe um email com link de pagamento e tem <strong>48 horas</strong> antes da consulta para confirmar. Se não pagar dentro do prazo, o horário é libertado automaticamente.
@@ -355,10 +371,10 @@
 
       <!-- Tabs -->
       <div class="tabs-nav">
-        <button class="tab-btn tab-active" data-tab="perfil" onclick="switchTab('perfil')">📋 Perfil</button>
-        <button class="tab-btn" data-tab="notas" onclick="switchTab('notas')">📝 Sessões &amp; Notas</button>
-        <button class="tab-btn" data-tab="docs" onclick="switchTab('docs')">📎 Documentos</button>
-        <button class="tab-btn" data-tab="avaliacoes" onclick="switchTab('avaliacoes');carregarAvaliacoes()">📊 Avaliações</button>
+        <button class="tab-btn tab-active" data-tab="perfil" onclick="switchTab('perfil')">Perfil</button>
+        <button class="tab-btn" data-tab="notas" onclick="switchTab('notas')">Sessões &amp; Notas</button>
+        <button class="tab-btn" data-tab="docs" onclick="switchTab('docs')">Documentos</button>
+        <button class="tab-btn" data-tab="avaliacoes" onclick="switchTab('avaliacoes');carregarAvaliacoes()">Avaliações</button>
       </div>
 
       <!-- Tab: Perfil -->
@@ -383,7 +399,6 @@
       <div class="tab-pane" id="tab-docs" style="display:none">
         <div class="upload-zone" id="uploadZone">
           <input type="file" id="fileInput" style="display:none" multiple>
-          <div style="font-size:1.6rem;margin-bottom:8px;">📎</div>
           <div style="font-size:0.9rem;font-weight:600;color:var(--texto);">Arrastar ficheiros aqui</div>
           <div style="font-size:0.8rem;color:var(--texto-sec);margin:4px 0 10px;">ou</div>
           <button class="btn-upload" onclick="document.getElementById('fileInput').click()">Selecionar ficheiros</button>
@@ -479,8 +494,10 @@
       if (cached) {
         document.getElementById('loadingMsg').style.display = 'none';
         todosClientes = agruparPorCliente(cached);
+        window._todosClientes = todosClientes;
         renderStats(todosClientes, cached);
         renderTabela(todosClientes);
+        window.renderHoje(todosClientes);
         return;
       }
 
@@ -495,14 +512,18 @@
       const rows = j.clientes || [];
       setCacheClientes(rows); // guardar em cache
       todosClientes = agruparPorCliente(rows);
+      window._todosClientes = todosClientes;
       renderStats(todosClientes, rows);
       renderTabela(todosClientes);
+      window.renderHoje(todosClientes);
       document.getElementById('loadingMsg').style.display = 'none';
       document.getElementById('tabelaClientes').style.display = 'table';
     } catch(err) {
       todosClientes = dadosDemo();
+      window._todosClientes = todosClientes;
       renderStats(todosClientes, []);
       renderTabela(todosClientes);
+      window.renderHoje(todosClientes);
       document.getElementById('loadingMsg').style.display = 'none';
       document.getElementById('tabelaClientes').style.display = 'table';
     }
@@ -593,6 +614,7 @@
   function mostrarDetalhe(c) {
     clienteAtivo = c;
     window._clienteAtivo = c; // acessível nas window.* funções
+    window._mostrarDetalhe = mostrarDetalhe; // expor para renderHoje
 
     document.getElementById('detalheNome').textContent = c.nome;
     document.getElementById('detalheContatos').textContent =
@@ -697,9 +719,10 @@ async function carregarNotasSessoes(c) {
           <div style="display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap">
             <button class="btn-guardar-nota" onclick="guardarNota(this)">Guardar nota</button>
             <label class="btn-anexar" title="Anexar ficheiro a esta sessão">
-              📎 Anexar
+              Anexar
               <input type="file" style="display:none" onchange="uploadFicheiroSessao(this)">
             </label>
+            <button class="btn-anexar" onclick="gerarRecibo(this.closest('.sessao-card').dataset.data, this.closest('.sessao-card').dataset.hora, '${tipoNorm}')">Gerar recibo</button>
             <span class="nota-status-msg"></span>
           </div>
           <div class="ficheiros-sessao">${ficheirosHtml}</div>
@@ -1042,7 +1065,7 @@ window.carregarAvaliacoes = async function() {
           }
         </div>
         <div class="aval-meta">Enviado: ${dataC}${concluida ? ' &nbsp;·&nbsp; Respondido: ' + dataR : ''}</div>
-        ${av.alertaQ9 ? '<div class="aval-alerta">⚠️ Alerta: resposta positiva no item de ideação (Q9)</div>' : ''}
+        ${av.alertaQ9 ? '<div class="aval-alerta">Alerta: resposta positiva no item de ideação (Q9)</div>' : ''}
       </div>`;
     }).join('');
   } catch(e) {
@@ -1088,6 +1111,103 @@ window.copiarLink = function(link) {
   }).catch(() => {
     prompt('Copie o link:', link);
   });
+};
+
+// ─── HOJE ─────────────────────────────────────────────────────────────────────
+window.renderHoje = function(clientes) {
+  const hoje = new Date().toISOString().split('T')[0];
+  const sessoes = [];
+  clientes.forEach(c => {
+    (c.sessoes || []).filter(s => s.data === hoje).forEach(s => {
+      sessoes.push({ ...s, nomeCliente: c.nome, clienteRef: c });
+    });
+  });
+  const wrap = document.getElementById('hojeWrap');
+  if (!sessoes.length) { wrap.style.display = 'none'; return; }
+  sessoes.sort((a,b) => (a.hora||'').localeCompare(b.hora||''));
+  wrap.style.display = 'block';
+  document.getElementById('hojeHeader').textContent = 'Hoje — ' + sessoes.length + ' sess' + (sessoes.length === 1 ? 'ão' : 'ões');
+  document.getElementById('hojeList').innerHTML = sessoes.map(s => {
+    const tipoNorm = (s.tipo||'').toLowerCase().includes('seg') ? 'seguimento' : 'primeira';
+    return `<div class="hoje-item" onclick="mostrarDetalheByRef(${JSON.stringify(s.nomeCliente)})">
+      <span class="hoje-hora">${s.hora||'—'}</span>
+      <span class="hoje-nome">${s.nomeCliente}</span>
+      <span class="badge badge-${tipoNorm}">${tipoNorm === 'seguimento' ? 'Seguimento' : '1.ª consulta'}</span>
+    </div>`;
+  }).join('');
+};
+
+window.mostrarDetalheByRef = function(nome) {
+  const c = (window._todosClientes || []).find(x => x.nome === nome);
+  if (c) window._mostrarDetalhe(c);
+};
+
+// ─── RECIBO ───────────────────────────────────────────────────────────────────
+window.gerarRecibo = function(data, hora, tipo) {
+  const c = window._clienteAtivo;
+  if (!c) return;
+  const isSeg = (tipo||'').toLowerCase().includes('seg');
+  const preco = isSeg ? '50,00' : '65,00';
+  const tipoLabel = isSeg ? 'Consulta de Seguimento' : 'Primeira Consulta';
+  const [y,m,d] = data.split('-').map(Number);
+  const dataFmt = new Date(y,m-1,d).toLocaleDateString('pt-PT', {day:'numeric',month:'long',year:'numeric'});
+  const num = 'REC-' + data.replace(/-/g,'') + '-' + hora.replace(':','');
+
+  const html = `<!DOCTYPE html>
+<html lang="pt"><head><meta charset="UTF-8"><title>Recibo ${num}</title>
+<style>
+  body{font-family:Arial,sans-serif;max-width:580px;margin:48px auto;padding:0 24px;color:#1A2332;}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:16px;border-bottom:2px solid #00C48C;margin-bottom:24px;}
+  .logo{font-size:1.3rem;font-weight:800;color:#00C48C;}
+  .logo small{display:block;font-size:0.75rem;font-weight:400;color:#5A6678;margin-top:2px;}
+  .rtitle{text-align:right;}
+  .rtitle h2{font-size:1rem;font-weight:700;margin:0 0 2px;}
+  .rtitle p{font-size:0.82rem;color:#5A6678;margin:0;}
+  .section{margin-bottom:20px;}
+  .slabel{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#5A6678;margin-bottom:4px;}
+  .sval{font-weight:600;font-size:0.92rem;}
+  .ssub{font-size:0.82rem;color:#5A6678;}
+  table{width:100%;border-collapse:collapse;margin:24px 0;}
+  thead th{text-align:left;padding:8px 10px;background:#F7F8FA;font-size:0.75rem;color:#5A6678;text-transform:uppercase;letter-spacing:0.5px;}
+  tbody td{padding:10px 10px;border-bottom:1px solid #E5E7EB;font-size:0.9rem;}
+  .total td{font-weight:700;font-size:1rem;border-bottom:none;border-top:2px solid #E5E7EB;}
+  .total td:last-child{color:#00C48C;}
+  footer{margin-top:32px;font-size:0.75rem;color:#5A6678;border-top:1px solid #E5E7EB;padding-top:14px;}
+  .aviso{background:#FFF8E1;border:1px solid #FDE68A;border-radius:6px;padding:10px 14px;font-size:0.78rem;color:#92400E;margin-top:16px;}
+  @media print{.aviso{display:none;}body{margin:24px;}}
+</style></head><body>
+<div class="top">
+  <div class="logo">Psiagora<small>Psicologia Online</small></div>
+  <div class="rtitle"><h2>Recibo</h2><p>${num}</p><p>${dataFmt}</p></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;">
+  <div class="section">
+    <div class="slabel">Prestador</div>
+    <div class="sval">Dr. Frederico Esgalhado</div>
+    <div class="ssub">Psicólogo Clínico · Cédula OPP 31827</div>
+    <div class="ssub">frederico.e@psiagora.com</div>
+  </div>
+  <div class="section">
+    <div class="slabel">Cliente</div>
+    <div class="sval">${c.nome}</div>
+    ${c.email ? `<div class="ssub">${c.email}</div>` : ''}
+    ${c.telefone ? `<div class="ssub">${c.telefone}</div>` : ''}
+  </div>
+</div>
+<table>
+  <thead><tr><th>Descrição</th><th>Duração</th><th style="text-align:right">Valor</th></tr></thead>
+  <tbody>
+    <tr><td>${tipoLabel}<br><span style="font-size:0.8rem;color:#5A6678">Sessão por videochamada · ${dataFmt}, ${hora}</span></td><td>50 min</td><td style="text-align:right">${preco} €</td></tr>
+    <tr class="total"><td colspan="2">Total</td><td style="text-align:right">${preco} €</td></tr>
+  </tbody>
+</table>
+<footer>Psiagora · www.psiagora.com · Serviço de Psicologia Online</footer>
+<div class="aviso">Documento provisório para controlo interno. Fatura certificada a emitir via software de faturação. Não substitui documento fiscal.</div>
+<script>window.onload=()=>window.print();<\/script>
+</body></html>`;
+
+  const w = window.open('', '_blank', 'width=700,height=900');
+  if (w) { w.document.write(html); w.document.close(); }
 };
 
 // ─── ADMIN / RESUMO FINANCEIRO ────────────────────────────────────────────────
