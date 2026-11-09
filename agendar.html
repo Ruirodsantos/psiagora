@@ -277,7 +277,9 @@
       font-size: 0.85rem;
     }
     .summary strong { display: block; font-size: 0.95rem; margin-bottom: 4px; color: var(--verde-escuro); }
-    .summary-line { display: flex; justify-content: space-between; padding: 3px 0; }
+    .summary-line { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0; }
+    .aviso-emergencia { font-size: 0.76rem; color: var(--texto-sec); line-height: 1.5; margin: 4px 0 14px; }
+    .form-check label a { color: var(--verde-escuro); text-decoration: underline; }
     .summary-line span:last-child { font-weight: 600; color: var(--texto); }
 
     /* ── LOADER ── */
@@ -480,14 +482,11 @@
           </div>
           <p id="tipo-badge-info" style="font-size:0.78rem;color:var(--texto-sec);margin-top:5px;"></p>
         </div>
-        <div class="form-group">
-          <label for="f-msg">Breve descricao (opcional)</label>
-          <textarea id="f-msg" name="mensagem" maxlength="600" placeholder="O que o traz a consulta?"></textarea>
-        </div>
         <div class="form-group form-check">
           <input type="checkbox" id="f-rgpd" required>
-          <label for="f-rgpd">Aceito que os meus dados sejam tratados ao abrigo do RGPD apenas para fins de agendamento da consulta.</label>
+          <label for="f-rgpd">Declaro que li e compreendi a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> e o <a href="consentimento-informado.html" target="_blank" rel="noopener">Consentimento Informado</a> aplicáveis à consulta de psicologia online.</label>
         </div>
+        <p class="aviso-emergencia">O PsiAgora não é um serviço de emergência. Em situação de perigo imediato, contacte o 112.</p>
         <div class="btn-row">
           <button type="button" class="btn btn-ghost" data-goto="2">&larr; Trocar hora</button>
           <button type="submit" class="btn btn-primary" id="btnPay">Confirmar marcação</button>
@@ -537,13 +536,13 @@
     <div class="card">
       <div class="card-title">Perguntas frequentes</div>
       <div class="faq-list">
-        <div class="faq-item"><h4>Como decorre a sessao?</h4><p>Por videochamada. Enviamos o link por e-mail. Nao precisa de instalar nada.</p></div>
-        <div class="faq-item"><h4>E se precisar de remarcar?</h4><p>Pode reagendar atraves do link no e-mail de confirmacao, sem custos ate 24h antes.</p></div>
-        <div class="faq-item"><h4>Que formas de pagamento aceitam?</h4><p>MB Way, Multibanco e cartao de credito ou debito.</p></div>
+        <div class="faq-item"><h4>Como decorre a sessão?</h4><p>Por videochamada. Enviamos o link por e-mail. Não precisa de instalar nada.</p></div>
+        <div class="faq-item"><h4>E se precisar de remarcar?</h4><p>Pode reagendar através do link no e-mail de confirmação, sem custos até 4h antes.</p></div>
+        <div class="faq-item"><h4>Que formas de pagamento aceitam?</h4><p>MB Way, Multibanco e cartão de crédito ou débito.</p></div>
       </div>
     </div>
 
-    <div class="rgpd">Os seus dados sao protegidos ao abrigo do RGPD e nao sao partilhados com terceiros.</div>
+    <div class="rgpd">Os seus dados são protegidos ao abrigo do RGPD e não são partilhados com terceiros.</div>
   </div>
 </div>
 
@@ -750,7 +749,7 @@
       <strong>A sua consulta</strong>
       <div class="summary-line"><span>Data</span><span>${fmt}</span></div>
       <div class="summary-line"><span>Hora</span><span>${state.selectedTime}</span></div>
-      <div class="summary-line"><span>Duracao</span><span>50 minutos</span></div>
+      <div class="summary-line"><span>Duração</span><span>50 minutos</span></div>
       <div class="summary-line"><span>Valor</span><span id="summary-valor">${CONFIG.precoPrimeira.toFixed(2).replace('.',',')} €</span></div>
     `;
   }
@@ -767,6 +766,8 @@
     renderCalendar();
   });
 
+  const CONSENT_VERSION = '2026-11-09'; // actualizar sempre que Privacidade ou Consentimento Informado mudarem
+
   // ── SUBMIT → sucesso.html (Stripe temporariamente desactivado para testes) ──
   document.getElementById('bookForm').addEventListener('submit', (ev) => {
     ev.preventDefault();
@@ -782,7 +783,8 @@
       email:     document.getElementById('f-email').value.trim(),
       telefone:  document.getElementById('f-tel')?.value.trim() || '',
       tipo:      document.getElementById('tipo-hidden').value || 'primeira',
-      descricao: document.getElementById('f-msg')?.value.trim() || '',
+      descricao: '',
+      consentimento: { aceite: true, timestamp: new Date().toISOString(), versao: CONSENT_VERSION },
     };
     try { sessionStorage.setItem('psiagora_booking', JSON.stringify(booking)); } catch(e) {}
 
