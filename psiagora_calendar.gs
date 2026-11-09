@@ -971,6 +971,13 @@ function registarNaSheet({ nome, email, telefone, dataStr, hora, tipo, descricao
     }
 
     const sheet = ss.getSheetByName('Marcações') || ss.getSheets()[0];
+
+    // Garante os cabeçalhos de consentimento (K, L) em folhas já existentes
+    if (!sheet.getRange(1, 11).getValue()) {
+      sheet.getRange(1, 11, 1, 2).setValues([['Consentimento (data/hora)', 'Consentimento (versão)']])
+        .setFontWeight('bold').setBackground('#2A0753').setFontColor('#ffffff');
+    }
+
     sheet.appendRow([agora, nome, email, telefone || '', dataStr, hora, tipoTexto, preco, meetLink || '', descricao || '',
       consentimento && consentimento.timestamp ? new Date(consentimento.timestamp).toLocaleString('pt-PT', { timeZone: FUSO_HORARIO }) : '',
       consentimento && consentimento.versao ? consentimento.versao : '']);
