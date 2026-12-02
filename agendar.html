@@ -561,6 +561,8 @@
     // Link de pagamento gerado no Stripe Dashboard → Payment Links
     stripeLinkPrimeira: 'https://buy.stripe.com/cNi6oJ2RV3hVeJL69b9Zm01',  // 65€ - primeira consulta
     stripeLinkSeguinte: 'https://buy.stripe.com/6oUfZj9gj2dRcBDeFH9Zm02',  // 50€ - consultas seguintes
+    // true = exige pagamento Stripe antes de confirmar. Activar so depois de configurar o Stripe (ver sucesso.html e GAS).
+    pagamentoObrigatorio: false,
     precoPrimeira: 65,
     precoSeguinte: 50,
 
@@ -785,10 +787,18 @@
       tipo:      document.getElementById('tipo-hidden').value || 'primeira',
       descricao: '',
       consentimento: { aceite: true, timestamp: new Date().toISOString(), versao: CONSENT_VERSION },
+      payToken: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2),
     };
     try { sessionStorage.setItem('psiagora_booking', JSON.stringify(booking)); } catch(e) {}
+    try { localStorage.setItem('psiagora_booking', JSON.stringify(booking)); } catch(e) {}
 
-    // Vai directamente para sucesso.html (sem pagamento Stripe)
+    if (CONFIG.pagamentoObrigatorio) {
+      // Pagamento Stripe: o Payment Link deve redirecionar para sucesso.html?session_id={CHECKOUT_SESSION_ID}
+      const base = booking.tipo === 'seguimento' ? CONFIG.stripeLinkSeguinte : CONFIG.stripeLinkPrimeira;
+      window.location.href = base + '?prefilled_email=' + encodeURIComponent(booking.email) + '&client_reference_id=' + encodeURIComponent(booking.payToken);
+      return;
+    }
+    // Modo de teste: sem pagamento
     window.location.href = 'sucesso.html';
   });
 
@@ -906,9 +916,9 @@
 
   // ── INIT ─────────────────────────────────────────────────────
 
-  // Mostrar psicólogo pré-selecionado se vier de equipa.html
+  // Mostrar o psicólogo se vier de equipa.html
   (function() {
-    const NOMES = { frederico: 'Dr. Frederico Esgalhado', susana: 'Dra. Susana Silva', ana: 'Dra. Ana Costa', joao: 'Dr. João Ferreira' };
+    const NOMES = { frederico: 'Dr. Frederico Esgalhado' };
     const p = new URLSearchParams(window.location.search).get('psicologo');
     if (p && NOMES[p]) {
       const h = document.querySelector('.booking-header-text h2');
@@ -918,6 +928,10 @@
     }
   })();
 
+  if (CONFIG.pagamentoObrigatorio) {
+    const b = document.getElementById('btnPay');
+    if (b) b.textContent = 'Continuar para pagamento';
+  }
   renderCalendar();
 })();
 </script>

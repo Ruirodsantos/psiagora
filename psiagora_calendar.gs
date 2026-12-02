@@ -389,6 +389,13 @@ function doPost(e) {
     if (!nome || !email || !dataStr || !hora || !tipo)
       return jsonResponse({ error: 'Campos obrigatórios em falta.' });
 
+    // 0. Verificar pagamento Stripe (activo quando a propriedade STRIPE_SECRET existir)
+    const stripeSecret = PropertiesService.getScriptProperties().getProperty('STRIPE_SECRET');
+    if (stripeSecret) {
+      const v = verificarPagamentoStripe(stripeSecret, data.stripeSessionId, data.payToken, tipo);
+      if (!v.ok) return jsonResponse({ error: v.error });
+    }
+
     // 1. Criar evento no Calendar com Google Meet
     const { eventoId, meetLink } = criarEvento({ nome, email, telefone, dataStr, hora, tipo, descricao });
 
@@ -992,6 +999,33 @@ function registarNaSheet({ nome, email, telefone, dataStr, hora, tipo, descricao
 //  Utilitário
 // ══════════════════════════════════════════════════════════════════════════════
 
+// Verifica no Stripe que a sessão de checkout foi paga, tem o valor certo e não foi usada antes.
+// Requer a propriedade de script STRIPE_SECRET (chave restrita, só leitura de Checkout Sessions).
+function verificarPagamentoStripe(secret, sessionId, payToken, tipo) {
+  if (!sessionId || !/^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId))
+    return { ok: false, error: 'Pagamento não confirmado.' };
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('stripe_used_' + sessionId))
+    return { ok: false, error: 'Este pagamento já foi utilizado numa marcação.' };
+  try {
+    const resp = UrlFetchApp.fetch('https://api.stripe.com/v1/checkout/sessions/' + sessionId, {
+      headers: { Authorization: 'Bearer ' + secret },
+      muteHttpExceptions: true,
+    });
+    if (resp.getResponseCode() !== 200) return { ok: false, error: 'Não foi possível verificar o pagamento.' };
+    const s = JSON.parse(resp.getContentText());
+    const esperado = (tipo === 'seguimento' || tipo === 'seguinte') ? 5000 : 6500;
+    if (s.payment_status !== 'paid') return { ok: false, error: 'Pagamento não concluído.' };
+    if (s.currency !== 'eur' || s.amount_total !== esperado) return { ok: false, error: 'Valor do pagamento não corresponde à consulta.' };
+    if (!payToken || s.client_reference_id !== payToken) return { ok: false, error: 'Pagamento não corresponde a esta marcação.' };
+    props.setProperty('stripe_used_' + sessionId, new Date().toISOString());
+    return { ok: true };
+  } catch (e) {
+    Logger.log('Stripe verify err: ' + e.message);
+    return { ok: false, error: 'Não foi possível verificar o pagamento.' };
+  }
+}
+
 function jsonResponse(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
@@ -1333,10 +1367,10 @@ function liberarProvisionaisExpirados() {
 
 function testEmail() {
   MailApp.sendEmail({
-    to: 'rui@adventishub.com',
+    to: EMAIL_FREDERICO,
     subject: 'Teste MailApp Psiagora v2.2',
     htmlBody: '<p>Se recebeste este email, o <strong>MailApp funciona</strong> e os emails de confirmação vão chegar aos clientes!</p>',
     name: 'Psiagora'
   });
-  Logger.log('Email enviado via MailApp para rui@adventishub.com');
+  Logger.log('Email de teste enviado para ' + EMAIL_FREDERICO + '');
 }

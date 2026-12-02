@@ -5,6 +5,10 @@ Allow: /
 Disallow: /cgi-bin/
 Disallow: /tmp/
 Disallow: /private/
+Disallow: /portal.html
+Disallow: /gerir.html
+Disallow: /avaliacao.html
+Disallow: /sucesso.html
 
 # Point Google to your sitemap
-Sitemap: https://adventishub.com/sitemap.xml
+Sitemap: https://psiagora.com/sitemap.xml

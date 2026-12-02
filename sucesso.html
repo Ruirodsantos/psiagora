@@ -39,7 +39,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="#00C48C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
     </div>
     <h1>Consulta Confirmada</h1>
-    <p>O pagamento foi processado com sucesso. Vai receber um e-mail de confirmação com todos os detalhes e o link da videochamada.</p>
+    <p id="msgPrincipal">O pagamento foi processado com sucesso. Vai receber um e-mail de confirmação com todos os detalhes e o link da videochamada.</p>
 
     <div class="booking-info" id="bookingInfo" style="display:none">
       <strong>Resumo da sua marcação</strong>
@@ -67,10 +67,29 @@
     const APPS_SCRIPT_TOKEN = 'psiagora2026';
     const PRE_FORM_URL = 'https://docs.google.com/forms/d/1BfEiQh_FGvuNpSEYOXOj0eE_XFP805bZ83OOGyD1hYM/viewform';
 
+    // Tem de ser igual a CONFIG.pagamentoObrigatorio em agendar.html
+    const PAGAMENTO_OBRIGATORIO = false;
+
+    function mostrarErro(titulo, texto) {
+      document.querySelector('.icon').style.display = 'none';
+      document.querySelector('h1').textContent = titulo;
+      document.getElementById('msgPrincipal').textContent = texto;
+      document.getElementById('bookingInfo').style.display = 'none';
+      document.getElementById('formCta').style.display = 'none';
+    }
+
     async function init() {
       try {
-        const b = JSON.parse(sessionStorage.getItem('psiagora_booking') || '{}');
+        const params = new URLSearchParams(location.search);
+        const sessionId = params.get('session_id') || '';
+        let raw = sessionStorage.getItem('psiagora_booking') || localStorage.getItem('psiagora_booking') || '{}';
+        const b = JSON.parse(raw);
         if (!b.date || !b.time) return;
+
+        if (PAGAMENTO_OBRIGATORIO && !sessionId) {
+          mostrarErro('Pagamento não confirmado', 'Não foi possível confirmar o pagamento desta marcação. Se o pagamento foi debitado, contacte-nos por e-mail com o nome e a data da consulta.');
+          return;
+        }
 
         const [y,mo,d] = b.date.split('-').map(Number);
         const dt = new Date(y, mo-1, d);
@@ -79,20 +98,15 @@
         document.getElementById('bNome').textContent = b.nome || '—';
         document.getElementById('bValor').textContent = ((b.tipo || 'primeira') === 'seguimento' ? '50,00' : '65,00') + ' €';
         document.getElementById('bookingInfo').style.display = 'block';
-
-        // Mostrar form de pré-consulta para primeiras consultas
-        if ((b.tipo || 'primeira') === 'primeira') {
-          const url = PRE_FORM_URL + '?usp=pp_url'
-            + (b.nome  ? '&entry.nome='  + encodeURIComponent(b.nome)  : '')
-            + (b.email ? '&entry.email=' + encodeURIComponent(b.email) : '');
-          document.getElementById('btnPreForm').href = url;
-          document.getElementById('formCta').style.display = 'block';
+        if (!sessionId) {
+          document.getElementById('msgPrincipal').textContent = 'A sua marcação foi registada. Vai receber um e-mail de confirmação com todos os detalhes e o link da videochamada.';
         }
 
-        // Criar evento no Google Calendar se Apps Script estiver configurado
+        // Criar evento no Google Calendar
         if (APPS_SCRIPT_URL) {
+          let ok = false;
           try {
-            await fetch(APPS_SCRIPT_URL, {
+            const r = await fetch(APPS_SCRIPT_URL, {
               method: 'POST',
               headers: { 'Content-Type': 'text/plain' }, // Apps Script requer text/plain para evitar preflight CORS
               body: JSON.stringify({
@@ -105,16 +119,29 @@
                 tipo:      b.tipo      || 'primeira',
                 descricao: b.descricao || '',
                 consentimento: b.consentimento || null,
+                payToken: b.payToken || '',
+                stripeSessionId: sessionId,
               }),
             });
+            const j = await r.json();
+            if (j && j.success) ok = true;
+            else mostrarErro('Não foi possível concluir a marcação', (j && j.error ? j.error + ' ' : '') + 'Se o pagamento foi debitado, contacte-nos por e-mail e resolvemos de imediato.');
           } catch (err) {
-            // Falha silenciosa — o agendamento já foi pago, o evento será criado manualmente
             console.warn('Erro ao criar evento no Calendar:', err);
+            mostrarErro('Não foi possível concluir a marcação', 'Ocorreu um erro de ligação. Se o pagamento foi debitado, contacte-nos por e-mail e resolvemos de imediato.');
           }
+          if (!ok) return;
+        }
+
+        // Mostrar form de pré-consulta para primeiras consultas
+        if ((b.tipo || 'primeira') === 'primeira') {
+          document.getElementById('btnPreForm').href = PRE_FORM_URL;
+          document.getElementById('formCta').style.display = 'block';
         }
 
         // Limpar dados da sessão
         sessionStorage.removeItem('psiagora_booking');
+        localStorage.removeItem('psiagora_booking');
       } catch(e) {
         console.error(e);
       }
