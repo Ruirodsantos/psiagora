@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Agendar Consulta | Psiagora</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --verde: #3D8C6A;
+      --verde-escuro: #2D6B50;
+      --verde-claro: #EAF5EF;
+      --azul: #4A90D9;
+      --cinza-fundo: #F7F8FA;
+      --cinza-borda: #E5E7EB;
+      --texto: #1A2332;
+      --texto-sec: #5A6678;
+      --branco: #FFFFFF;
+      --gradiente: linear-gradient(135deg, #3D8C6A 0%, #4A90D9 100%);
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; color: var(--texto); background: var(--cinza-fundo); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+
+    /* HEADER */
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+      height: 64px; padding: 0 24px;
+      background: rgba(255,255,255,0.97); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--cinza-borda);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo {
+      font-size: 1.45rem; font-weight: 800; letter-spacing: -0.5px;
+      background: var(--gradiente);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      cursor: pointer; text-decoration: none;
+    }
+    .btn-voltar {
+      font-size: 0.85rem; font-weight: 500; color: var(--texto-sec);
+      text-decoration: none; display: flex; align-items: center; gap: 6px;
+      transition: color 0.2s;
+    }
+    .btn-voltar:hover { color: var(--verde); }
+    .voltar-arrow { font-size: 1rem; line-height: 1; }
+
+    /* PROGRESS BAR */
+    .progress-bar {
+      position: fixed; top: 64px; left: 0; right: 0; z-index: 800;
+      height: 3px; background: var(--cinza-borda);
+    }
+    .progress-fill {
+      height: 100%; width: 33%;
+      background: var(--gradiente);
+      transition: width 0.4s ease;
+    }
+
+    /* HERO STRIP */
+    .hero-strip {
+      padding-top: 67px;
+      background: var(--gradiente); color: var(--branco);
+      padding-bottom: 36px; padding-left: 24px; padding-right: 24px;
+      text-align: center;
+    }
+    .hero-strip h1 {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 800; margin-bottom: 8px; letter-spacing: -0.3px;
+    }
+    .hero-strip p { font-size: 0.95rem; opacity: 0.88; line-height: 1.6; }
+
+    /* BENEFITS STRIP */
+    .benefits-strip {
+      background: var(--branco); border-bottom: 1px solid var(--cinza-borda);
+      padding: 0 24px;
+    }
+    .benefits-inner {
+      max-width: 880px; margin: 0 auto;
+      display: flex; flex-wrap: wrap;
+    }
+    .benefit {
+      flex: 1; min-width: 140px;
+      padding: 16px 12px;
+      border-right: 1px solid var(--cinza-borda);
+      display: flex; flex-direction: column;
+      align-items: center; text-align: center;
+    }
+    .benefit:last-child { border-right: none; }
+    .benefit-title { font-size: 0.82rem; font-weight: 700; color: var(--texto); margin-bottom: 2px; }
+    .benefit-sub { font-size: 0.75rem; color: var(--texto-sec); }
+
+    /* MAIN */
+    .main {
+      max-width: 1040px; margin: 28px auto 60px;
+      padding: 0 20px;
+      display: grid; grid-template-columns: 1fr 320px; gap: 24px;
+      align-items: start;
+    }
+
+    /* CALENDLY BOX */
+    .calendly-box {
+      background: var(--branco); border-radius: 14px;
+      border: 1px solid var(--cinza-borda);
+      overflow: hidden;
+    }
+    .calendly-top {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--cinza-borda);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #22C55E;
+      box-shadow: 0 0 0 3px rgba(34,197,94,0.2);
+      flex-shrink: 0;
+    }
+    .calendly-top-text h2 { font-size: 0.95rem; font-weight: 700; }
+    .calendly-top-text p { font-size: 0.78rem; color: var(--texto-sec); }
+
+    /* SIDEBAR */
+    .sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+    .card {
+      background: var(--branco); border-radius: 12px;
+      border: 1px solid var(--cinza-borda);
+      padding: 22px;
+    }
+    .card-title {
+      font-size: 0.88rem; font-weight: 700;
+      color: var(--texto); margin-bottom: 16px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--cinza-borda);
+    }
+
+    /* CHECKLIST */
+    .checklist { display: flex; flex-direction: column; gap: 13px; }
+    .check-item { display: flex; gap: 10px; align-items: flex-start; }
+    .check-icon {
+      width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+      background: var(--verde-claro);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .check-icon svg { width: 11px; height: 11px; }
+    .check-text strong { display: block; font-size: 0.82rem; font-weight: 700; color: var(--texto); margin-bottom: 1px; }
+    .check-text span { font-size: 0.78rem; color: var(--texto-sec); line-height: 1.4; }
+
+    /* QUOTE */
+    .quote-card {
+      background: var(--verde-claro);
+      border: 1px solid rgba(61,140,106,0.2);
+      border-left: 3px solid var(--verde);
+      border-radius: 12px; padding: 20px;
+    }
+    .quote-stars { display: flex; gap: 2px; margin-bottom: 10px; }
+    .star { width: 12px; height: 12px; background: #F59E0B; clip-path: polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%); }
+    .quote-card blockquote { font-size: 0.83rem; color: var(--texto); line-height: 1.6; font-style: italic; margin-bottom: 10px; }
+    .quote-author { font-size: 0.78rem; font-weight: 700; color: var(--verde); }
+
+    /* FAQ */
+    .faq-list { display: flex; flex-direction: column; gap: 14px; }
+    .faq-item h4 { font-size: 0.82rem; font-weight: 700; color: var(--texto); margin-bottom: 4px; }
+    .faq-item p { font-size: 0.78rem; color: var(--texto-sec); line-height: 1.55; }
+
+    /* RGPD */
+    .rgpd-note {
+      background: var(--cinza-fundo); border: 1px solid var(--cinza-borda);
+      border-radius: 10px; padding: 14px 16px;
+      font-size: 0.76rem; color: var(--texto-sec); line-height: 1.55; text-align: center;
+    }
+
+    /* FOOTER */
+    footer {
+      background: #111827; color: rgba(255,255,255,0.45);
+      padding: 24px; text-align: center; font-size: 0.78rem;
+    }
+    footer a { color: rgba(255,255,255,0.4); text-decoration: none; }
+    footer a:hover { color: rgba(255,255,255,0.7); }
+
+    /* MOBILE */
+    @media (max-width: 760px) {
+      .main { grid-template-columns: 1fr; }
+      .sidebar { order: -1; }
+      .benefits-inner { gap: 0; }
+      .benefit { min-width: 120px; border-right: none; border-bottom: 1px solid var(--cinza-borda); padding: 12px; flex-direction: row; gap: 8px; text-align: left; justify-content: center; }
+      .benefit:last-child { border-bottom: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="/">Psiagora</a>
+  <a href="/" class="btn-voltar"><span class="voltar-arrow">&#8592;</span> Voltar</a>
+</header>
+
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<!-- HERO STRIP -->
+<div class="hero-strip">
+  <h1>Agendar Consulta</h1>
+  <p>Primeira consulta gratuita. Escolha o dia e hora que melhor se adapta a si.</p>
+</div>
+
+<!-- BENEFITS STRIP -->
+<div class="benefits-strip">
+  <div class="benefits-inner">
+    <div class="benefit">
+      <div class="benefit-title">1.a Consulta Gratis</div>
+      <div class="benefit-sub">Sem cartao de credito</div>
+    </div>
+    <div class="benefit">
+      <div class="benefit-title">Confidencial</div>
+      <div class="benefit-sub">Privacidade garantida</div>
+    </div>
+    <div class="benefit">
+      <div class="benefit-title">Cancelamento</div>
+      <div class="benefit-sub">Gratuito ate 24h antes</div>
+    </div>
+    <div class="benefit">
+      <div class="benefit-title">Confirmacao</div>
+      <div class="benefit-sub">Imediata por e-mail</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- CALENDLY -->
+  <div class="calendly-box">
+    <div class="calendly-top">
+      <div class="status-dot"></div>
+      <div class="calendly-top-text">
+        <h2>Escolha a Data e Hora</h2>
+        <p>Disponibilidade atualizada em tempo real</p>
+      </div>
+    </div>
+    <div
+      class="calendly-inline-widget"
+      data-url="https://calendly.com/d/cvth-9jr-h4g?hide_event_type_details=1&hide_gdpr_banner=1"
+      style="min-width:280px;height:850px;">
+    </div>
+    <script type="text/javascript" src="https://assets.calendly.com/assets/external/widget.js" async></script>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <div class="card">
+      <div class="card-title">O que esta incluido</div>
+      <div class="checklist">
+        <div class="check-item">
+          <div class="check-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#3D8C6A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="check-text">
+            <strong>Sessao de 50 minutos</strong>
+            <span>Tempo completo dedicado a si, sem interrupcoes.</span>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="check-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#3D8C6A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="check-text">
+            <strong>Psicologo com cedula profissional</strong>
+            <span>Verificado pela Ordem dos Psicologos Portugueses.</span>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="check-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#3D8C6A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="check-text">
+            <strong>Videochamada encriptada</strong>
+            <span>Sessao totalmente privada e segura.</span>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="check-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#3D8C6A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="check-text">
+            <strong>Sem lista de espera</strong>
+            <span>Disponibilidade nos proximos dias uteis.</span>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="check-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#3D8C6A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="check-text">
+            <strong>Cancelamento gratuito</strong>
+            <span>Reagende ou cancele ate 24h antes, sem custos.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="quote-card">
+      <div class="quote-stars">
+        <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+      </div>
+      <blockquote>"Estava nervosa com a primeira sessao, mas senti-me completamente a vontade. A psicologa ajudou-me a perceber coisas que eu nao conseguia ver sozinha."</blockquote>
+      <div class="quote-author">Sofia R. — Lisboa</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Perguntas frequentes</div>
+      <div class="faq-list">
+        <div class="faq-item">
+          <h4>Como decorre a sessao?</h4>
+          <p>Por videochamada. Enviamos o link por e-mail apos a marcacao. Nao precisa de instalar nada.</p>
+        </div>
+        <div class="faq-item">
+          <h4>A primeira consulta e mesmo gratuita?</h4>
+          <p>Sim. Sem cartao de credito, sem compromisso futuro. Pode decidir depois da sessao.</p>
+        </div>
+        <div class="faq-item">
+          <h4>E se precisar de remarcar?</h4>
+          <p>Pode reagendar atraves do link no e-mail de confirmacao, sem qualquer custo ate 24h antes.</p>
+        </div>
+        <div class="faq-item">
+          <h4>Que formas de pagamento aceitam?</h4>
+          <p>MB Way, Multibanco e cartao de credito ou debito.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="rgpd-note">
+      Os seus dados sao protegidos ao abrigo do RGPD e nao sao partilhados com terceiros.
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <p>Desenvolvido por <a href="https://adventishub.com" target="_blank">Adventis</a> &nbsp;·&nbsp; © 2026 Psiagora &nbsp;·&nbsp; <a href="/privacidade">Privacidade</a></p>
+</footer>
+
+<script>
+  // progress bar reacts to Calendly scroll/interaction
+  window.addEventListener('message', function(e) {
+    if (e.data.event && e.data.event === 'calendly.date_and_time_selected') {
+      document.getElementById('progressFill').style.width = '66%';
+    }
+    if (e.data.event && e.data.event === 'calendly.event_scheduled') {
+      document.getElementById('progressFill').style.width = '100%';
+    }
+  });
+</script>
+
+</body>
+</html>

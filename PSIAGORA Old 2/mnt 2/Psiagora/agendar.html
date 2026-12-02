@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Agendar Consulta | Psiagora</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --azul-acento: #4AA3FF;
+      --verde-acento: #49A36F;
+      --verde-escuro: #357A52;
+      --verde-suave: #DFF3E1;
+      --fundo-global: #F9FAFB;
+      --superficie: #FFFFFF;
+      --texto-principal: #1F2937;
+      --texto-secundario: #6B7280;
+      --borda: #E5E7EB;
+      --gradiente: linear-gradient(135deg, #4AA3FF, #49A36F);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+    body { background: var(--fundo-global); color: var(--texto-principal); overflow-x: hidden; }
+
+    /* HEADER */
+    header {
+      position: fixed; top: 0; width: 100%;
+      background: rgba(255,255,255,0.97);
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 30px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+      z-index: 1000; backdrop-filter: blur(12px);
+    }
+    header h1 {
+      font-weight: 800; font-size: 1.6rem; cursor: pointer;
+      background: var(--gradiente);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .btn-voltar {
+      color: var(--texto-secundario); text-decoration: none;
+      font-size: 0.9rem; font-weight: 500;
+      display: flex; align-items: center; gap: 6px;
+      transition: color 0.2s;
+    }
+    .btn-voltar:hover { color: var(--verde-acento); }
+
+    /* HERO STRIP */
+    .hero-strip {
+      background: var(--gradiente);
+      padding: 95px 20px 40px;
+      text-align: center; color: #fff;
+    }
+    .hero-strip h2 {
+      font-size: 2rem; font-weight: 800; margin-bottom: 10px;
+    }
+    .hero-strip p {
+      font-size: 1rem; opacity: 0.9; max-width: 520px; margin: 0 auto;
+    }
+
+    /* BENEFÍCIOS */
+    .benefits-bar {
+      background: #fff;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--borda);
+    }
+    .benefits-inner {
+      max-width: 900px; margin: 0 auto;
+      display: flex; justify-content: center;
+      flex-wrap: wrap; gap: 0;
+    }
+    .benefit-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 18px 24px;
+      border-right: 1px solid var(--borda);
+      flex: 1; min-width: 160px; justify-content: center;
+    }
+    .benefit-item:last-child { border-right: none; }
+    .benefit-icon { font-size: 1.3rem; }
+    .benefit-text strong { display: block; font-size: 0.88rem; font-weight: 700; color: var(--texto-principal); }
+    .benefit-text span { font-size: 0.8rem; color: var(--texto-secundario); }
+
+    /* MAIN LAYOUT */
+    .main-layout {
+      max-width: 1100px; margin: 32px auto 60px;
+      padding: 0 20px;
+      display: grid; grid-template-columns: 1fr 360px; gap: 28px;
+      align-items: start;
+    }
+
+    /* CALENDLY SECTION */
+    .calendly-section {
+      background: var(--superficie);
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+      overflow: hidden;
+    }
+    .calendly-header {
+      padding: 22px 24px 0;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .calendly-header .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--verde-acento);
+      box-shadow: 0 0 0 3px rgba(73,163,111,0.2);
+    }
+    .calendly-header h3 { font-size: 1rem; font-weight: 700; color: var(--texto-principal); }
+    .calendly-header span { font-size: 0.82rem; color: var(--texto-secundario); margin-left: auto; }
+
+    .calendly-wrapper {
+      margin: 16px 0 0;
+    }
+
+    /* SIDEBAR */
+    .sidebar { display: flex; flex-direction: column; gap: 20px; }
+
+    .trust-card {
+      background: #fff; border-radius: 14px;
+      padding: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+    .trust-card h4 {
+      font-size: 0.95rem; font-weight: 700;
+      margin-bottom: 16px; color: var(--texto-principal);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .trust-list { display: flex; flex-direction: column; gap: 12px; }
+    .trust-list-item {
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .trust-check {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--verde-suave);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 0.7rem; color: var(--verde-acento); font-weight: 800;
+    }
+    .trust-list-item p { font-size: 0.88rem; color: var(--texto-secundario); line-height: 1.4; }
+    .trust-list-item strong { color: var(--texto-principal); }
+
+    /* TESTIMONIAL SIDEBAR */
+    .testimonial-mini {
+      background: var(--verde-suave); border-radius: 14px;
+      padding: 22px; border-left: 4px solid var(--verde-acento);
+    }
+    .testimonial-mini .stars { color: #F59E0B; font-size: 0.85rem; margin-bottom: 10px; }
+    .testimonial-mini p { font-size: 0.88rem; color: var(--texto-principal); line-height: 1.6; font-style: italic; margin-bottom: 10px; }
+    .testimonial-mini .author { font-size: 0.82rem; font-weight: 700; color: var(--verde-acento); }
+
+    /* FAQ CARD */
+    .faq-card {
+      background: #fff; border-radius: 14px;
+      padding: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+    .faq-card h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 16px; }
+    .faq-item { margin-bottom: 14px; }
+    .faq-item h5 { font-size: 0.88rem; font-weight: 700; margin-bottom: 4px; color: var(--texto-principal); }
+    .faq-item p { font-size: 0.82rem; color: var(--texto-secundario); line-height: 1.5; }
+
+    /* SEGURANÇA */
+    .security-strip {
+      background: #fff; border-top: 1px solid var(--borda);
+      padding: 20px; text-align: center;
+    }
+    .security-strip p {
+      font-size: 0.82rem; color: var(--texto-secundario);
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+
+    /* FOOTER */
+    footer {
+      background: #1F2937; color: rgba(255,255,255,0.6);
+      padding: 30px 20px 40px; text-align: center; font-size: 0.85rem;
+    }
+    footer a { color: var(--azul-acento); text-decoration: none; }
+
+    @media (max-width: 800px) {
+      .main-layout { grid-template-columns: 1fr; }
+      .sidebar { order: -1; }
+      .benefits-inner { gap: 0; }
+      .benefit-item { border-right: none; border-bottom: 1px solid var(--borda); min-width: 140px; padding: 14px 16px; }
+      .benefit-item:last-child { border-bottom: none; }
+      .hero-strip h2 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1 onclick="window.location.href='/'">Psiagora</h1>
+  <a href="/" class="btn-voltar">← Voltar ao início</a>
+</header>
+
+<!-- HERO STRIP -->
+<div class="hero-strip">
+  <h2>Agende a Sua Consulta</h2>
+  <p>Primeira consulta gratuita e sem compromisso. Escolha o dia e hora que melhor se adapta a si.</p>
+</div>
+
+<!-- BENEFITS BAR -->
+<div class="benefits-bar">
+  <div class="benefits-inner">
+    <div class="benefit-item">
+      <span class="benefit-icon">🎁</span>
+      <div class="benefit-text">
+        <strong>1ª Consulta Grátis</strong>
+        <span>Sem cartão de crédito</span>
+      </div>
+    </div>
+    <div class="benefit-item">
+      <span class="benefit-icon">🔒</span>
+      <div class="benefit-text">
+        <strong>100% Confidencial</strong>
+        <span>Privacidade garantida</span>
+      </div>
+    </div>
+    <div class="benefit-item">
+      <span class="benefit-icon">📅</span>
+      <div class="benefit-text">
+        <strong>Cancela Grátis</strong>
+        <span>Até 24h antes</span>
+      </div>
+    </div>
+    <div class="benefit-item">
+      <span class="benefit-icon">⚡</span>
+      <div class="benefit-text">
+        <strong>Confirmação Imediata</strong>
+        <span>Email automático</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="main-layout">
+
+  <!-- CALENDLY -->
+  <div class="calendly-section">
+    <div class="calendly-header">
+      <div class="dot"></div>
+      <h3>Escolha a Data e Hora</h3>
+      <span>Disponibilidade atualizada em tempo real</span>
+    </div>
+    <div class="calendly-wrapper">
+      <div
+        class="calendly-inline-widget"
+        data-url="https://calendly.com/d/cvth-9jr-h4g?hide_event_type_details=1&hide_gdpr_banner=1"
+        style="min-width:320px;height:850px;">
+      </div>
+      <script type="text/javascript" src="https://assets.calendly.com/assets/external/widget.js" async></script>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- TRUST -->
+    <div class="trust-card">
+      <h4>🛡️ O Que Está Incluído</h4>
+      <div class="trust-list">
+        <div class="trust-list-item">
+          <div class="trust-check">✓</div>
+          <p><strong>Sessão de 50 minutos</strong><br>Tempo completo dedicado a si, sem interrupções.</p>
+        </div>
+        <div class="trust-list-item">
+          <div class="trust-check">✓</div>
+          <p><strong>Psicólogo certificado</strong><br>Cédula profissional da Ordem dos Psicólogos Portugueses.</p>
+        </div>
+        <div class="trust-list-item">
+          <div class="trust-check">✓</div>
+          <p><strong>Plataforma segura</strong><br>Sessão por videochamada encriptada e confidencial.</p>
+        </div>
+        <div class="trust-list-item">
+          <div class="trust-check">✓</div>
+          <p><strong>Sem listas de espera</strong><br>Disponibilidade para os próximos dias úteis.</p>
+        </div>
+        <div class="trust-list-item">
+          <div class="trust-check">✓</div>
+          <p><strong>Cancelamento gratuito</strong><br>Pode reagendar ou cancelar até 24h antes, sem custos.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TESTIMONIAL -->
+    <div class="testimonial-mini">
+      <div class="stars">★★★★★</div>
+      <p>"Estava nervosa com a primeira sessão, mas senti-me completamente à vontade. A psicóloga ajudou-me a perceber coisas que eu não conseguia ver sozinha."</p>
+      <div class="author">— Sofia R., Lisboa</div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="faq-card">
+      <h4>❓ Dúvidas Frequentes</h4>
+      <div class="faq-item">
+        <h5>Como decorre a sessão?</h5>
+        <p>Por videochamada, no seu dispositivo preferido. Enviamos o link por email após a marcação.</p>
+      </div>
+      <div class="faq-item">
+        <h5>É mesmo gratuita?</h5>
+        <p>Sim. A primeira consulta é totalmente gratuita e sem qualquer compromisso futuro.</p>
+      </div>
+      <div class="faq-item">
+        <h5>E se precisar de remarcar?</h5>
+        <p>Pode reagendar livremente através do link que recebe no email de confirmação.</p>
+      </div>
+      <div class="faq-item">
+        <h5>Que formas de pagamento aceitam?</h5>
+        <p>MB Way, Multibanco, cartão de crédito/débito e Stripe.</p>
+      </div>
+    </div>
+
+    <!-- SECURITY NOTE -->
+    <div class="security-strip" style="border-radius:14px;">
+      <p>🔒 Os seus dados estão protegidos ao abrigo do RGPD.<br>Nunca partilhamos informação com terceiros.</p>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <p>Desenvolvido por <a href="https://adventishub.com" target="_blank">Adventis</a> · © 2026 Psiagora · Todos os direitos reservados</p>
+</footer>
+
+</body>
+</html>

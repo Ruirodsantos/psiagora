@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Psiagora | Psicologia e Bem-Estar Emocional</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --azul-claro: #E7F3FF;
+      --azul-acento: #4AA3FF;
+      --verde-suave: #DFF3E1;
+      --verde-acento: #49A36F;
+      --verde-escuro: #357A52;
+      --fundo-global: #F9FAFB;
+      --superficie: #FFFFFF;
+      --borda: #E5E7EB;
+      --texto-principal: #1F2937;
+      --texto-secundario: #6B7280;
+      --gradiente: linear-gradient(135deg, #4AA3FF, #49A36F);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Inter", sans-serif; scroll-behavior: smooth; }
+    body { overflow-x: hidden; background: var(--fundo-global); color: var(--texto-principal); }
+
+    /* HEADER */
+    header {
+      position: fixed; top: 0; width: 100%;
+      background: rgba(255,255,255,0.97);
+      padding: 14px 30px;
+      display: flex; justify-content: space-between; align-items: center;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+      backdrop-filter: blur(12px);
+    }
+
+    header h1 {
+      font-size: 1.6rem; font-weight: 800;
+      background: var(--gradiente);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      cursor: pointer;
+    }
+
+    .hamburger { display: none; flex-direction: column; cursor: pointer; z-index: 1001; }
+    .hamburger span { height: 3px; width: 25px; background: var(--verde-acento); margin-bottom: 5px; border-radius: 2px; transition: all 0.3s; }
+    .hamburger.active span:nth-child(1){transform:rotate(45deg) translateY(8px);}
+    .hamburger.active span:nth-child(2){opacity:0;}
+    .hamburger.active span:nth-child(3){transform:rotate(-45deg) translateY(-8px);}
+
+    .mobile-nav {
+      display: none; position: absolute; top: 65px; left: 20px;
+      background: rgba(255,255,255,0.99);
+      border-radius: 14px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+      flex-direction: column; padding: 10px 0; z-index: 999; width: 200px;
+      animation: fadeIn .3s ease forwards;
+    }
+    .mobile-nav a { color: var(--verde-acento); text-decoration: none; font-weight: 600; padding: 11px 20px; font-size: 0.95rem; }
+    .mobile-nav a:hover { background: var(--azul-claro); }
+    .mobile-nav.active { display: flex; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(-10px);} to{opacity:1;transform:translateY(0);} }
+
+    nav a { color: var(--texto-principal); margin-left: 22px; text-decoration: none; font-weight: 500; font-size: 0.95rem; transition: color 0.2s; }
+    nav a:hover { color: var(--verde-acento); }
+
+    .btn-agendar {
+      background: var(--verde-acento);
+      color: #fff; padding: 10px 22px;
+      border-radius: 8px; text-decoration: none;
+      font-weight: 700; font-size: 0.95rem;
+      transition: background 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+    .btn-agendar:hover { background: var(--verde-escuro); transform: translateY(-1px); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      text-align: center;
+      background-size: cover; background-position: center;
+      position: relative;
+    }
+    .hero::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.25) 60%, rgba(0,0,0,0.5) 100%);
+    }
+    .hero-content { position: relative; z-index: 2; padding: 0 20px; max-width: 800px; }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #fff; font-size: 0.85rem; font-weight: 600;
+      padding: 6px 16px; border-radius: 50px; margin-bottom: 20px;
+      letter-spacing: 0.5px;
+    }
+    .hero h2 {
+      font-size: 3.2rem; font-weight: 800; color: #fff;
+      line-height: 1.2; margin-bottom: 18px;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.4);
+    }
+    .hero p {
+      font-size: 1.2rem; color: rgba(255,255,255,0.92);
+      margin-bottom: 36px; line-height: 1.7;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.3);
+    }
+    .hero-ctas { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn-hero-primary {
+      background: var(--verde-acento);
+      color: #fff; padding: 16px 32px;
+      border-radius: 10px; text-decoration: none;
+      font-weight: 700; font-size: 1.05rem;
+      transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 4px 20px rgba(73,163,111,0.45);
+    }
+    .btn-hero-primary:hover { background: var(--verde-escuro); transform: translateY(-2px); }
+    .btn-hero-secondary {
+      background: rgba(255,255,255,0.18);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255,255,255,0.6);
+      color: #fff; padding: 14px 28px;
+      border-radius: 10px; text-decoration: none;
+      font-weight: 600; font-size: 1rem;
+      transition: background 0.2s;
+    }
+    .btn-hero-secondary:hover { background: rgba(255,255,255,0.28); }
+
+    .hero-trust {
+      position: relative; z-index: 2;
+      margin-top: 40px;
+      display: flex; gap: 24px; justify-content: center; flex-wrap: wrap;
+    }
+    .hero-trust span {
+      color: rgba(255,255,255,0.85);
+      font-size: 0.88rem; font-weight: 500;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .hero-trust span::before { content: "✓"; color: #7DDFAA; font-weight: 700; }
+
+    /* TRUST BAR */
+    .trust-bar {
+      background: #fff;
+      padding: 22px 40px;
+      display: flex; justify-content: center; align-items: center;
+      gap: 40px; flex-wrap: wrap;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    }
+    .trust-item {
+      display: flex; align-items: center; gap: 10px;
+      color: var(--texto-secundario); font-size: 0.9rem; font-weight: 500;
+    }
+    .trust-item .icon { font-size: 1.4rem; }
+
+    /* COMO FUNCIONA */
+    .como-funciona {
+      background: var(--fundo-global);
+      padding: 90px 20px;
+      text-align: center;
+    }
+    .section-label {
+      font-size: 0.8rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--verde-acento);
+      margin-bottom: 10px;
+    }
+    .como-funciona h2 {
+      font-size: 2.2rem; font-weight: 800;
+      color: var(--texto-principal); margin-bottom: 12px;
+    }
+    .como-funciona > p {
+      font-size: 1.05rem; color: var(--texto-secundario);
+      max-width: 520px; margin: 0 auto 55px;
+    }
+    .steps {
+      display: flex; justify-content: center;
+      gap: 24px; flex-wrap: wrap; max-width: 1000px; margin: 0 auto;
+    }
+    .step {
+      background: #fff; border-radius: 16px;
+      padding: 36px 28px; flex: 1; min-width: 220px; max-width: 280px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      position: relative; text-align: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .step:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(0,0,0,0.1); }
+    .step-num {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: var(--gradiente);
+      color: #fff; font-size: 1.3rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 18px;
+      box-shadow: 0 4px 14px rgba(73,163,111,0.35);
+    }
+    .step h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; color: var(--texto-principal); }
+    .step p { font-size: 0.92rem; color: var(--texto-secundario); line-height: 1.6; }
+    .step-arrow {
+      position: absolute; right: -18px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.5rem; color: var(--borda); z-index: 1;
+    }
+    .step:last-child .step-arrow { display: none; }
+
+    /* SERVIÇOS */
+    .servicos {
+      background: #fff; padding: 90px 20px; text-align: center;
+    }
+    .servicos h2 { font-size: 2.2rem; font-weight: 800; margin-bottom: 12px; }
+    .servicos > p { font-size: 1.05rem; color: var(--texto-secundario); max-width: 540px; margin: 0 auto 50px; }
+    .servicos-grid {
+      display: flex; justify-content: center;
+      gap: 20px; flex-wrap: wrap; max-width: 1000px; margin: 0 auto;
+    }
+    .servico-card {
+      background: var(--fundo-global); border-radius: 14px;
+      padding: 32px 24px; flex: 1; min-width: 200px; max-width: 220px;
+      border: 1px solid var(--borda);
+      transition: border-color 0.2s, transform 0.2s;
+      text-align: center;
+    }
+    .servico-card:hover { border-color: var(--verde-acento); transform: translateY(-3px); }
+    .servico-icon { font-size: 2.2rem; margin-bottom: 14px; }
+    .servico-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; color: var(--texto-principal); }
+    .servico-card p { font-size: 0.88rem; color: var(--texto-secundario); line-height: 1.5; }
+
+    /* PSICÓLOGOS */
+    .psicologos-section {
+      min-height: 80vh;
+      background-size: cover; background-position: center;
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .psicologos-section::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,0.55); }
+    .psicologos-content {
+      position: relative; z-index: 2;
+      color: #fff; text-align: center; padding: 0 20px; max-width: 700px;
+    }
+    .psicologos-content h2 { font-size: 2.6rem; font-weight: 800; margin-bottom: 16px; text-shadow: 0 2px 10px rgba(0,0,0,0.4); }
+    .psicologos-content p { font-size: 1.1rem; line-height: 1.7; margin-bottom: 30px; color: rgba(255,255,255,0.9); }
+    .psico-tags { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 32px; }
+    .psico-tag {
+      background: rgba(255,255,255,0.18); backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff; padding: 7px 16px; border-radius: 50px;
+      font-size: 0.88rem; font-weight: 500;
+    }
+
+    /* TESTIMONIALS */
+    .testimonials {
+      background: var(--verde-suave); padding: 80px 20px; text-align: center;
+    }
+    .testimonials h2 { font-size: 2rem; font-weight: 800; margin-bottom: 10px; }
+    .testimonials > p { color: var(--texto-secundario); margin-bottom: 45px; font-size: 1rem; }
+    .testimonials-grid { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; max-width: 960px; margin: 0 auto; }
+    .testimonial-card {
+      background: #fff; border-radius: 14px;
+      padding: 28px 24px; flex: 1; min-width: 240px; max-width: 300px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+      text-align: left;
+    }
+    .stars { color: #F59E0B; font-size: 1rem; margin-bottom: 12px; }
+    .testimonial-card p { font-size: 0.92rem; color: var(--texto-principal); line-height: 1.6; margin-bottom: 16px; font-style: italic; }
+    .testimonial-author { font-weight: 700; font-size: 0.88rem; color: var(--verde-acento); }
+
+    /* CTA FINAL */
+    .cta-final {
+      background: var(--gradiente);
+      padding: 90px 20px; text-align: center; color: #fff;
+    }
+    .cta-final h2 { font-size: 2.4rem; font-weight: 800; margin-bottom: 14px; }
+    .cta-final p { font-size: 1.1rem; margin-bottom: 36px; opacity: 0.92; max-width: 520px; margin-left: auto; margin-right: auto; }
+    .btn-cta-white {
+      background: #fff; color: var(--verde-acento);
+      padding: 16px 36px; border-radius: 10px;
+      text-decoration: none; font-weight: 800; font-size: 1.1rem;
+      display: inline-block; transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    .btn-cta-white:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,0.2); }
+    .cta-sub { margin-top: 16px; font-size: 0.88rem; opacity: 0.8; }
+
+    /* RECURSOS / BLOG */
+    .recursos {
+      background: var(--fundo-global); padding: 80px 20px; text-align: center;
+    }
+    .recursos h2 { font-size: 2rem; font-weight: 800; margin-bottom: 10px; }
+    .recursos > p { color: var(--texto-secundario); margin-bottom: 40px; }
+    .recursos-grid { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; max-width: 900px; margin: 0 auto; }
+    .recurso-card {
+      background: #fff; border-radius: 12px;
+      padding: 24px; flex: 1; min-width: 230px; max-width: 280px;
+      border: 1px solid var(--borda); text-align: left;
+      transition: transform 0.2s;
+    }
+    .recurso-card:hover { transform: translateY(-3px); }
+    .recurso-tag { font-size: 0.75rem; font-weight: 700; color: var(--verde-acento); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+    .recurso-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+    .recurso-card p { font-size: 0.88rem; color: var(--texto-secundario); line-height: 1.5; }
+
+    /* SOBRE */
+    .sobre { background: #fff; padding: 80px 20px; }
+    .sobre-inner { max-width: 900px; margin: 0 auto; display: flex; gap: 50px; align-items: center; flex-wrap: wrap; }
+    .sobre-text { flex: 1; min-width: 260px; }
+    .sobre-text h2 { font-size: 2rem; font-weight: 800; margin-bottom: 16px; }
+    .sobre-text p { color: var(--texto-secundario); line-height: 1.8; margin-bottom: 14px; font-size: 0.98rem; }
+    .sobre-valores { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+    .valor-item { display: flex; gap: 12px; align-items: flex-start; }
+    .valor-icon { width: 36px; height: 36px; background: var(--verde-suave); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1rem; }
+    .valor-item h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 2px; }
+    .valor-item p { font-size: 0.88rem; color: var(--texto-secundario); }
+    .sobre-stats { display: flex; flex-direction: column; gap: 16px; }
+    .stat-box {
+      background: var(--fundo-global); border-radius: 14px;
+      padding: 24px 28px; text-align: center; min-width: 160px;
+      border: 1px solid var(--borda);
+    }
+    .stat-num { font-size: 2.2rem; font-weight: 800; background: var(--gradiente); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .stat-label { font-size: 0.85rem; color: var(--texto-secundario); margin-top: 4px; }
+
+    /* CONTACTOS */
+    .contactos {
+      min-height: 60vh;
+      background-size: cover; background-position: center;
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .contactos::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,0.5); }
+    .contactos-content { position: relative; z-index: 2; text-align: center; color: #fff; padding: 0 20px; }
+    .contactos-content h2 { font-size: 2.4rem; font-weight: 800; margin-bottom: 14px; text-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+    .contactos-content p { font-size: 1rem; opacity: 0.9; margin-bottom: 28px; }
+    .contacto-links { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .contacto-btn {
+      background: rgba(255,255,255,0.18); backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255,255,255,0.5);
+      color: #fff; padding: 12px 22px; border-radius: 9px;
+      text-decoration: none; font-weight: 600; font-size: 0.95rem;
+      transition: background 0.2s;
+    }
+    .contacto-btn:hover { background: rgba(255,255,255,0.28); }
+
+    /* FOOTER */
+    footer {
+      background: #1F2937; color: rgba(255,255,255,0.7);
+      padding: 40px 20px 50px;
+      text-align: center; font-size: 0.88rem; line-height: 1.7;
+    }
+    footer a { color: var(--azul-acento); text-decoration: none; font-weight: 500; }
+    footer .links { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+    footer .links a { color: rgba(255,255,255,0.5); font-weight: 400; font-size: 0.85rem; }
+    footer .links a:hover { color: #fff; }
+    footer .footer-brand { font-size: 1.4rem; font-weight: 800; background: var(--gradiente); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; display: block; }
+
+    @media (max-width: 768px) {
+      nav { display: none; }
+      .hamburger { display: flex; }
+      .hero h2 { font-size: 2.2rem; }
+      .hero p { font-size: 1rem; }
+      .hero-trust { gap: 14px; }
+      .trust-bar { gap: 20px; padding: 18px 20px; }
+      .como-funciona h2, .servicos h2, .cta-final h2 { font-size: 1.8rem; }
+      .step-arrow { display: none; }
+      .sobre-inner { flex-direction: column; }
+      .sobre-stats { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+      <h1 onclick="window.location.href='/'">Psiagora</h1>
+    </div>
+    <nav>
+      <a href="#como-funciona">Como Funciona</a>
+      <a href="#servicos">Serviços</a>
+      <a href="#psicologos">Psicólogos</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#contactos">Contactos</a>
+    </nav>
+    <a href="agendar.html" class="btn-agendar">Agendar Consulta</a>
+  </header>
+
+  <div class="mobile-nav" id="mobileNav">
+    <a href="#como-funciona">Como Funciona</a>
+    <a href="#servicos">Serviços</a>
+    <a href="#psicologos">Psicólogos</a>
+    <a href="#sobre">Sobre</a>
+    <a href="#contactos">Contactos</a>
+    <a href="agendar.html" style="color:#fff;background:#49A36F;text-align:center;margin:10px 20px;padding:11px;border-radius:9px;font-weight:700;">Agendar Consulta</a>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero" id="inicio">
+    <div class="hero-content">
+      <div class="hero-badge">🇵🇹 Psicologia Online em Português</div>
+      <h2>Cuidar da mente é um ato de coragem</h2>
+      <p>Um espaço tranquilo, confidencial e humano para o seu equilíbrio emocional.<br>Psicólogos certificados. Marcação simples. Resultados reais.</p>
+      <div class="hero-ctas">
+        <a href="agendar.html" class="btn-hero-primary">Agendar Consulta Gratuita →</a>
+        <a href="#como-funciona" class="btn-hero-secondary">Como Funciona</a>
+      </div>
+    </div>
+    <div class="hero-trust">
+      <span>Consulta inicial gratuita</span>
+      <span>100% confidencial</span>
+      <span>Psicólogos certificados</span>
+      <span>Sem listas de espera</span>
+    </div>
+  </div>
+
+  <!-- TRUST BAR -->
+  <div class="trust-bar">
+    <div class="trust-item"><span class="icon">🔒</span> Sessões 100% seguras e privadas</div>
+    <div class="trust-item"><span class="icon">🎓</span> Psicólogos com cédula profissional</div>
+    <div class="trust-item"><span class="icon">📱</span> Online — de qualquer lugar</div>
+    <div class="trust-item"><span class="icon">🇵🇹</span> Atendimento em português</div>
+    <div class="trust-item"><span class="icon">💳</span> MB Way & Multibanco</div>
+  </div>
+
+  <!-- COMO FUNCIONA -->
+  <div class="como-funciona" id="como-funciona">
+    <div class="section-label">Processo Simples</div>
+    <h2>Começar é mais fácil do que pensa</h2>
+    <p>Três passos para ter apoio psicológico profissional, sem complicações.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Escolha o Psicólogo</h3>
+        <p>Veja perfis, especialidades, idiomas e disponibilidade dos nossos profissionais certificados.</p>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Marque a Consulta</h3>
+        <p>Escolha o dia e hora que melhor se adapta à sua agenda. Confirmação imediata por email.</p>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>A Sua Sessão Online</h3>
+        <p>Faça a consulta em segurança e privacidade, de qualquer lugar, no seu dispositivo.</p>
+        <div class="step-arrow">›</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SERVIÇOS -->
+  <div class="servicos" id="servicos">
+    <div class="section-label">O Que Oferecemos</div>
+    <h2>Serviços e Abordagens</h2>
+    <p>Acompanhamento personalizado para cada etapa da sua vida.</p>
+    <div class="servicos-grid">
+      <div class="servico-card">
+        <div class="servico-icon">🧠</div>
+        <h3>Terapia Individual</h3>
+        <p>Sessões focadas em ansiedade, depressão, stress e bem-estar emocional.</p>
+      </div>
+      <div class="servico-card">
+        <div class="servico-icon">💑</div>
+        <h3>Terapia de Casal</h3>
+        <p>Apoio para melhorar a comunicação, resolver conflitos e fortalecer a relação.</p>
+      </div>
+      <div class="servico-card">
+        <div class="servico-icon">👨‍👩‍👧</div>
+        <h3>Terapia Familiar</h3>
+        <p>Acompanhamento em dinâmicas familiares, parentalidade e transições de vida.</p>
+      </div>
+      <div class="servico-card">
+        <div class="servico-icon">💻</div>
+        <h3>Consulta Online</h3>
+        <p>Total comodidade e privacidade. Consulte de casa, trabalho ou qualquer lugar.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PSICÓLOGOS -->
+  <div class="psicologos-section" id="psicologos">
+    <div class="psicologos-content">
+      <h2>Psicólogos Certificados</h2>
+      <p>A nossa equipa é composta por profissionais com cédula profissional da Ordem dos Psicólogos Portugueses, experiência clínica comprovada e formação contínua.</p>
+      <div class="psico-tags">
+        <span class="psico-tag">Ansiedade</span>
+        <span class="psico-tag">Depressão</span>
+        <span class="psico-tag">Stress</span>
+        <span class="psico-tag">Autoestima</span>
+        <span class="psico-tag">Luto</span>
+        <span class="psico-tag">Trauma</span>
+        <span class="psico-tag">Relacionamentos</span>
+        <span class="psico-tag">Burnout</span>
+      </div>
+      <a href="agendar.html" class="btn-hero-primary">Conhecer os Psicólogos →</a>
+    </div>
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <div class="testimonials">
+    <div class="section-label">O Que Dizem</div>
+    <h2>Histórias Reais de Mudança</h2>
+    <p>A experiência de quem já deu o primeiro passo.</p>
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p>"Estava com receio de começar terapia online, mas foi muito mais simples do que esperava. A psicóloga é excelente e sinto-me muito melhor."</p>
+        <div class="testimonial-author">— Ana S., Lisboa</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p>"A plataforma é intuitiva, a marcação foi rápida e a sessão decorreu sem problemas. Recomendo a qualquer pessoa que precise de apoio."</p>
+        <div class="testimonial-author">— Miguel F., Porto</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p>"Finalmente encontrei um psicólogo que fala português e que me compreende. A consulta inicial gratuita ajudou-me a decidir avançar."</p>
+        <div class="testimonial-author">— Carla M., emigrante em França</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA FINAL -->
+  <div class="cta-final">
+    <h2>Dê o Primeiro Passo Hoje</h2>
+    <p>A primeira consulta é gratuita e sem compromisso. Está a um clique de se sentir melhor.</p>
+    <a href="agendar.html" class="btn-cta-white">Agendar Consulta Gratuita →</a>
+    <div class="cta-sub">✓ Sem cartão de crédito &nbsp;·&nbsp; ✓ Cancela quando quiser &nbsp;·&nbsp; ✓ 100% confidencial</div>
+  </div>
+
+  <!-- RECURSOS -->
+  <div class="recursos" id="recursos">
+    <div class="section-label">Recursos Gratuitos</div>
+    <h2>Artigos e Leituras</h2>
+    <p>Conhecimento para cuidar da sua saúde mental no dia a dia.</p>
+    <div class="recursos-grid">
+      <div class="recurso-card">
+        <div class="recurso-tag">Ansiedade</div>
+        <h3>Como gerir a ansiedade no trabalho</h3>
+        <p>Técnicas práticas para reduzir o stress profissional e recuperar o equilíbrio.</p>
+      </div>
+      <div class="recurso-card">
+        <div class="recurso-tag">Autocuidado</div>
+        <h3>5 hábitos para a saúde mental</h3>
+        <p>Pequenas mudanças diárias com grande impacto no bem-estar emocional.</p>
+      </div>
+      <div class="recurso-card">
+        <div class="recurso-tag">Relacionamentos</div>
+        <h3>Comunicação saudável em casal</h3>
+        <p>Ferramentas para melhorar o diálogo e a ligação emocional com o seu parceiro.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOBRE -->
+  <div class="sobre" id="sobre">
+    <div class="sobre-inner">
+      <div class="sobre-text">
+        <div class="section-label">Sobre a Psiagora</div>
+        <h2>Psicologia mais acessível, para todos</h2>
+        <p>A Psiagora nasceu com uma missão clara: tornar o acesso à psicologia mais fácil, humano e acessível — sem listas de espera, sem burocracia e sem julgamentos.</p>
+        <p>Acreditamos que cuidar da saúde mental é um direito, não um privilégio. Por isso criámos uma plataforma onde encontrar o psicólogo certo e marcar uma consulta é simples, rápido e seguro.</p>
+        <div class="sobre-valores">
+          <div class="valor-item">
+            <div class="valor-icon">🛡️</div>
+            <div><h4>Confidencialidade Total</h4><p>Toda a informação é protegida e nunca partilhada com terceiros.</p></div>
+          </div>
+          <div class="valor-item">
+            <div class="valor-icon">🎯</div>
+            <div><h4>Resultados Mensuráveis</h4><p>Acompanhamento estruturado com objetivos claros e verificáveis.</p></div>
+          </div>
+          <div class="valor-item">
+            <div class="valor-icon">❤️</div>
+            <div><h4>Abordagem Humana</h4><p>Mais do que uma plataforma — um espaço de acolhimento e confiança.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="sobre-stats">
+        <div class="stat-box">
+          <div class="stat-num">100%</div>
+          <div class="stat-label">Psicólogos certificados</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">48h</div>
+          <div class="stat-label">Tempo médio para 1ª consulta</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">5★</div>
+          <div class="stat-label">Avaliação média dos clientes</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACTOS -->
+  <div class="contactos" id="contactos">
+    <div class="contactos-content">
+      <h2>Fale Connosco</h2>
+      <p>Tem dúvidas antes de agendar? Estamos aqui para ajudar.<br><small>Nota: não é uma linha de emergência psicológica.</small></p>
+      <div class="contacto-links">
+        <a href="mailto:info@psiagora.com" class="contacto-btn">📧 Email</a>
+        <a href="https://wa.me/351000000000" class="contacto-btn">💬 WhatsApp</a>
+        <a href="agendar.html" class="contacto-btn" style="background:rgba(73,163,111,0.5);border-color:rgba(73,163,111,0.8);">📅 Agendar Consulta</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span class="footer-brand">Psiagora</span>
+    <p>Desenvolvido por <a href="https://adventishub.com" target="_blank">Adventis</a> · Todos os direitos reservados © 2026</p>
+    <div class="links">
+      <a href="/termos">Termos</a>
+      <a href="/privacidade">Privacidade</a>
+      <a href="/cookies">Cookies</a>
+      <a href="/consentimento-informado">Consentimento Informado</a>
+    </div>
+  </footer>
+
+  <script>
+    const desktopImgs = {
+      inicio: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=2000&q=80",
+      psicologos: "https://images.unsplash.com/photo-1590650046871-92c887180603?auto=format&fit=crop&w=2000&q=80",
+      contactos: "https://images.unsplash.com/photo-1526256262350-7da7584cf5eb?auto=format&fit=crop&w=2000&q=80"
+    };
+    const mobileImgs = {
+      inicio: "https://images.unsplash.com/photo-1604881991743-1471d0b7d5a1?auto=format&fit=crop&w=800&q=80",
+      psicologos: "https://images.unsplash.com/photo-1581092338325-99c71d52bd7b?auto=format&fit=crop&w=800&q=80",
+      contactos: "https://images.unsplash.com/photo-1616469829040-75a296bdb5a0?auto=format&fit=crop&w=800&q=80"
+    };
+    const imgs = window.innerWidth >= 768 ? desktopImgs : mobileImgs;
+
+    window.onload = () => {
+      const hero = document.getElementById("inicio");
+      if (hero) hero.style.backgroundImage = `url('${imgs.inicio}')`;
+      const psico = document.getElementById("psicologos");
+      if (psico) psico.style.backgroundImage = `url('${imgs.psicologos}')`;
+      const contactos = document.getElementById("contactos");
+      if (contactos) contactos.style.backgroundImage = `url('${imgs.contactos}')`;
+
+      const h = document.getElementById("hamburger");
+      const m = document.getElementById("mobileNav");
+      h.addEventListener("click", () => { h.classList.toggle("active"); m.classList.toggle("active"); });
+      document.querySelectorAll(".mobile-nav a").forEach(a => {
+        a.addEventListener("click", () => { h.classList.remove("active"); m.classList.remove("active"); });
+      });
+    };
+  </script>
+</body>
+</html>
