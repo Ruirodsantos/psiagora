@@ -9,7 +9,7 @@
   <!-- Google Analytics -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-6XZWPZP2N5"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-6XZWPZP2N5');</script>
-  <meta name="description" content="Marque a sua consulta de psicologia online. Escolha o dia e hora que melhor se adapta a si — confirmação imediata por e-mail.">
+  <meta name="description" content="Marque a sua consulta de psicologia online. Escolha o dia e hora que melhor se adaptam a si. Confirmação por e-mail.">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -439,7 +439,7 @@
       </div>
       <div class="cal-grid" id="calGrid"></div>
       <div class="cal-legend">
-        <span><i class="leg-free"></i> Disponivel</span>
+        <span><i class="leg-free"></i> Disponível</span>
         <span><i class="leg-sel"></i> Selecionado</span>
         <span><i class="leg-none"></i> Sem vagas</span>
       </div>
@@ -447,7 +447,7 @@
 
     <!-- STEP 2: TIME -->
     <div class="step-panel" id="panel-2">
-      <div class="slots-header" id="slotsTitle">Horas disponiveis</div>
+      <div class="slots-header" id="slotsTitle">Horas disponíveis</div>
       <div id="slotsGrid" class="slots-grid"></div>
       <div class="btn-row">
         <button type="button" class="btn btn-ghost" data-goto="1">&larr; Trocar data</button>
@@ -686,7 +686,7 @@
 
   function renderSlotButtons(grid, slots, iso) {
     if (!slots.length) {
-      grid.innerHTML = '<div class="empty-msg">Sem horas disponiveis neste dia.</div>';
+      grid.innerHTML = '<div class="empty-msg">Sem horas disponíveis neste dia.</div>';
       return;
     }
     const prevSelected = state.selectedTime;
@@ -710,7 +710,7 @@
     const title = document.getElementById('slotsTitle');
     const [y,mo,d] = iso.split('-').map(Number);
     const dt = new Date(y, mo-1, d);
-    title.textContent = `Horas disponiveis — ${dt.toLocaleDateString('pt-PT', {weekday:'long', day:'numeric', month:'long'})}`;
+    title.textContent = `Horas disponíveis — ${dt.toLocaleDateString('pt-PT', {weekday:'long', day:'numeric', month:'long'})}`;
 
     // 1. Mostra horas padrão imediatamente (sem esperar o servidor)
     if (!slotsCache[iso]) {
